@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Arqueólogo de los Polinomios · Vol. III</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --sand:#E8D5A3; --sand-lt:#F5EDCF; --sand-dk:#C4A96B;
+    --soil:#4A3728; --soil-lt:#6B5040; --soil-dk:#2C1F14;
+    --stone:#8C7B6B; --stone-lt:#B5A898;
+    --moss:#4A6741; --danger:#8B2E0D;
+    --gold:#C8922A; --gold-lt:#F0C060;
+    --parchment:#FBF3DC; --ink:#1E120A;
+    --teal:#2A6B72; --plum:#5A3472;
+  }
+
+  body {
+    background-color: var(--soil-dk);
+    background-image:
+      radial-gradient(ellipse at 10% 10%, rgba(90,52,114,.25) 0%, transparent 45%),
+      radial-gradient(ellipse at 90% 90%, rgba(44,31,20,.95) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(30,18,10,.4) 0%, transparent 70%),
+      repeating-linear-gradient(55deg,transparent,transparent 60px,rgba(255,255,255,.006) 60px,rgba(255,255,255,.006) 120px);
+    min-height: 100vh;
+    font-family: 'Crimson Text', Georgia, serif;
+    color: var(--sand);
+    padding: 2rem 1rem 3rem;
+  }
+
+  .page-wrap { max-width: 740px; margin: 0 auto; }
+
+  /* HEADER */
+  .site-header { text-align: center; margin-bottom: 2rem; }
+  .header-band { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+  .rope-line {
+    flex: 1; height: 3px;
+    background: repeating-linear-gradient(90deg, var(--sand-dk) 0px, var(--sand-dk) 8px, transparent 8px, transparent 13px);
+    border-radius: 2px;
+  }
+  .header-emblems { display: flex; gap: .4rem; font-size: 1.6rem; }
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.45rem, 5vw, 2.25rem);
+    font-weight: 700; color: var(--gold-lt);
+    letter-spacing: .05em;
+    text-shadow: 0 2px 10px rgba(0,0,0,.7), 0 0 50px rgba(200,146,42,.2);
+    line-height: 1.2; margin-bottom: .35rem;
+  }
+  .vol-tag {
+    display: inline-block; font-family: 'Cinzel', serif;
+    font-size: .65rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--stone-lt); border: 1px solid var(--soil-lt);
+    padding: 3px 12px; border-radius: 2px; margin-bottom: .35rem;
+  }
+  .subtitle { font-style: italic; font-size: 1rem; color: var(--stone-lt); }
+
+  /* PROGRESS */
+  .expedition-log {
+    background: rgba(74,55,40,.45); border: 1px solid rgba(196,169,107,.4);
+    border-radius: 3px; padding: .65rem 1.2rem; margin-bottom: 1.4rem;
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  }
+  .log-label { font-family: 'Cinzel', serif; font-size: .68rem; color: var(--sand-dk); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+  .dig-track { flex: 1; min-width: 120px; height: 10px; background: var(--soil); border-radius: 2px; border: 1px solid rgba(196,169,107,.35); overflow: hidden; }
+  .dig-fill { height: 100%; background: linear-gradient(90deg, var(--gold) 0%, var(--gold-lt) 100%); border-radius: 2px; transition: width .5s ease; }
+  .log-counter { font-family: 'Cinzel', serif; font-size: .82rem; color: var(--gold-lt); white-space: nowrap; }
+
+  /* ZONE INDICATOR */
+  .zone-strip {
+    display: flex; gap: 4px; margin-bottom: 1.1rem;
+  }
+  .zone-pip {
+    flex: 1; height: 4px; border-radius: 2px;
+    background: rgba(196,169,107,.2);
+    transition: background .4s;
+  }
+  .zone-pip.active { background: var(--gold); }
+  .zone-pip.done   { background: rgba(74,103,65,.7); }
+
+  /* SCROLL CARD */
+  .scroll-card {
+    background: var(--parchment); border-radius: 1px;
+    border: 2px solid var(--sand-dk);
+    box-shadow: 0 0 0 5px var(--soil-lt), 0 0 0 6px rgba(196,169,107,.5), 0 14px 44px rgba(0,0,0,.75), inset 0 0 80px rgba(196,169,107,.07);
+    position: relative; overflow: hidden;
+  }
+  .scroll-card::before, .scroll-card::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 7px;
+    background: repeating-linear-gradient(90deg, var(--sand-dk) 0px, var(--sand-dk) 10px, var(--gold) 10px, var(--gold) 12px, var(--sand-dk) 12px, var(--sand-dk) 22px);
+  }
+  .scroll-card::before { top: 0; }
+  .scroll-card::after  { bottom: 0; }
+  .scroll-inner { padding: 2rem 2.25rem 2.25rem; color: var(--ink); }
+
+  /* TOPIC BADGE */
+  .topic-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+    background: var(--soil); color: var(--gold-lt);
+    padding: 4px 12px; border-radius: 2px; margin-bottom: 1.1rem;
+  }
+
+  /* QUESTION */
+  .artifact-label { font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .15em; color: var(--stone); text-transform: uppercase; margin-bottom: .45rem; }
+  .question-text { font-size: 1.18rem; font-weight: 600; color: var(--soil-dk); line-height: 1.55; margin-bottom: .55rem; border-left: 3px solid var(--gold); padding-left: 1rem; }
+
+  /* HINT BOXES */
+  .hint-box {
+    background: rgba(74,55,40,.07); border: 1px dashed var(--sand-dk);
+    border-radius: 2px; padding: .6rem 1rem; margin-bottom: 1rem;
+    font-size: .94rem; color: var(--soil-lt); font-style: italic; line-height: 1.5;
+  }
+  .hint-box code { font-family: 'Courier New', monospace; font-size: .88rem; font-style: normal; color: var(--teal); background: rgba(42,107,114,.08); padding: 1px 4px; border-radius: 2px; }
+
+  .method-box {
+    background: rgba(90,52,114,.06); border: 1px dashed rgba(90,52,114,.35);
+    border-radius: 2px; padding: .6rem 1rem; margin-bottom: 1rem;
+    font-size: .92rem; line-height: 1.5;
+  }
+  .method-box strong { color: var(--plum); }
+  .method-box code { font-family: 'Courier New', monospace; font-size: .88rem; color: var(--plum); background: rgba(90,52,114,.07); padding: 1px 4px; border-radius: 2px; }
+
+  .geo-hint {
+    background: rgba(42,107,114,.07); border: 1px dashed rgba(42,107,114,.4);
+    border-radius: 2px; padding: .6rem 1rem; margin-bottom: 1rem;
+    font-size: .92rem; color: var(--teal); line-height: 1.5;
+  }
+  .geo-hint strong { color: var(--teal); }
+
+  /* FOIL visual */
+  .foil-display {
+    display: flex; align-items: center; justify-content: center;
+    gap: .35rem; flex-wrap: wrap;
+    background: rgba(90,52,114,.05); border: 1px solid rgba(90,52,114,.18);
+    border-radius: 2px; padding: .7rem 1rem; margin-bottom: 1rem;
+    font-family: 'Courier New', monospace; font-size: 1rem; color: var(--soil-dk);
+  }
+  .foil-tag {
+    font-family: 'Cinzel', serif; font-size: .62rem; letter-spacing: .1em;
+    padding: 2px 7px; border-radius: 2px; font-style: normal;
+    display: inline-block; margin: 0 2px;
+  }
+  .foil-f { background: rgba(200,146,42,.2);  color: #5a3200; }
+  .foil-o { background: rgba(74,103,65,.2);   color: #1e3c18; }
+  .foil-i { background: rgba(42,107,114,.2);  color: #0d3538; }
+  .foil-l { background: rgba(139,46,13,.15);  color: #5a1a00; }
+
+  /* OPTIONS */
+  .options-grid { display: grid; gap: .55rem; margin-bottom: .85rem; }
+  .opt-btn {
+    display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left;
+    background: rgba(232,213,163,.28); border: 1.5px solid var(--sand-dk); border-radius: 2px;
+    padding: .65rem 1rem; cursor: pointer;
+    font-family: 'Crimson Text', serif; font-size: 1.05rem; color: var(--soil-dk);
+    transition: background .14s, border-color .14s, transform .1s;
+  }
+  .opt-btn:hover:not(:disabled) { background: rgba(200,146,42,.18); border-color: var(--gold); transform: translateX(4px); }
+  .opt-btn:disabled { cursor: default; transform: none; }
+  .opt-letter {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; min-width: 26px;
+    font-family: 'Cinzel', serif; font-size: .72rem; font-weight: 700;
+    border: 1.5px solid var(--sand-dk); border-radius: 50%; color: var(--stone);
+    transition: background .14s, border-color .14s, color .14s;
+  }
+  .opt-btn.correct { background: rgba(74,103,65,.14); border-color: var(--moss); }
+  .opt-btn.correct .opt-letter { background: var(--moss); border-color: var(--moss); color: #fff; }
+  .opt-btn.wrong   { background: rgba(139,46,13,.1);  border-color: var(--danger); }
+  .opt-btn.wrong   .opt-letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+  /* FEEDBACK */
+  .discovery-box {
+    display: flex; gap: .7rem; border-radius: 2px; padding: .85rem 1rem;
+    margin-top: .7rem; font-size: .97rem; line-height: 1.55; border: 1.5px solid;
+  }
+  .discovery-box.correct { background: rgba(74,103,65,.09); border-color: var(--moss); }
+  .discovery-box.wrong   { background: rgba(139,46,13,.07); border-color: var(--danger); }
+  .discovery-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+  .discovery-text { color: var(--soil-dk); }
+  .discovery-text strong { color: var(--soil-dk); }
+  .discovery-text code { font-family: 'Courier New', monospace; font-size: .87rem; color: var(--teal); background: rgba(42,107,114,.1); padding: 1px 4px; border-radius: 2px; }
+
+  /* NAV */
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.4rem; flex-wrap: wrap; gap: .7rem; }
+  .nav-score { font-family: 'Cinzel', serif; font-size: .78rem; color: var(--stone); letter-spacing: .04em; }
+  .nav-score span { color: var(--gold); font-weight: 700; }
+  .btn-group { display: flex; gap: .45rem; }
+  .nav-btn {
+    font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .08em;
+    padding: .5rem 1.15rem; border-radius: 2px; cursor: pointer;
+    transition: background .14s, color .14s, transform .1s;
+    border: 1.5px solid var(--sand-dk); background: transparent; color: var(--soil-dk);
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--sand-dk); }
+  .nav-btn:active:not(:disabled) { transform: scale(.97); }
+  .nav-btn:disabled { opacity: .28; cursor: default; }
+  .nav-btn.primary { background: var(--soil); border-color: var(--gold); color: var(--gold-lt); }
+  .nav-btn.primary:hover:not(:disabled) { background: var(--soil-lt); }
+
+  /* RESULT */
+  .result-screen { text-align: center; padding: .75rem .25rem; }
+  .relic-wrap { position: relative; width: 130px; height: 130px; margin: 0 auto 1.4rem; }
+  .relic-svg { position: absolute; top: 0; left: 0; }
+  .relic-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .relic-pct { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 700; line-height: 1; }
+  .relic-sub { font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--stone); margin-top: 3px; }
+  .result-title { font-family: 'Cinzel', serif; font-size: 1.35rem; color: var(--soil-dk); margin-bottom: .45rem; font-weight: 700; }
+  .result-msg { font-size: 1.02rem; color: var(--stone); line-height: 1.62; max-width: 490px; margin: 0 auto 1.6rem; font-style: italic; }
+  .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: .7rem; margin-bottom: 1.6rem; }
+  .stat-cell { background: rgba(74,55,40,.09); border: 1px solid var(--sand-dk); border-radius: 2px; padding: .7rem .4rem; }
+  .stat-n { font-family: 'Cinzel', serif; font-size: 1.55rem; font-weight: 700; display: block; }
+  .stat-n.good { color: var(--moss); } .stat-n.bad { color: var(--danger); } .stat-n.neu { color: var(--gold); }
+  .stat-l { font-size: .82rem; color: var(--stone); display: block; margin-top: 2px; }
+  .section-divider { display: flex; align-items: center; gap: .7rem; margin: 1.1rem 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--sand-dk); }
+  .divider-gem { color: var(--gold); font-size: .75rem; }
+  .result-topics { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; margin-bottom: 1.4rem; }
+  .topic-chip { font-family: 'Cinzel', serif; font-size: .62rem; letter-spacing: .08em; padding: 4px 10px; border-radius: 2px; border: 1px solid var(--sand-dk); color: var(--stone); }
+  .topics-heading { font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .14em; color: var(--stone); text-transform: uppercase; margin-bottom: .65rem; }
+
+  /* ZONE RESULT BARS */
+  .zone-result { margin-bottom: 1.4rem; }
+  .zone-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .45rem; }
+  .zone-name { font-family: 'Cinzel', serif; font-size: .65rem; letter-spacing: .06em; color: var(--stone); white-space: nowrap; min-width: 160px; text-align: right; }
+  .zone-bar-wrap { flex: 1; height: 8px; background: rgba(74,55,40,.2); border-radius: 2px; overflow: hidden; }
+  .zone-bar-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+  .zone-score-lbl { font-family: 'Cinzel', serif; font-size: .65rem; color: var(--gold); min-width: 30px; }
+
+  @media (max-width:520px) {
+    .scroll-inner { padding: 1.4rem 1rem; }
+    .question-text { font-size: 1.02rem; }
+    .opt-btn { font-size: .92rem; }
+    h1 { font-size: 1.35rem; }
+    .zone-name { min-width: 110px; font-size: .58rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <header class="site-header">
+    <div class="header-band">
+      <div class="rope-line"></div>
+      <div class="header-emblems">✦ 🔭 ✦</div>
+      <div class="rope-line"></div>
+    </div>
+    <div class="vol-tag">Expedición · Volumen III</div>
+    <h1>El Arqueólogo de los Polinomios</h1>
+    <p class="subtitle">Multiplicación &amp; Productos Notables · Jornada de Descubrimiento</p>
+  </header>
+
+  <div class="expedition-log">
+    <span class="log-label">⛏ Excavación</span>
+    <div class="dig-track"><div class="dig-fill" id="dig-fill" style="width:0%"></div></div>
+    <span class="log-counter" id="log-counter">0 / 17</span>
+  </div>
+
+  <div class="scroll-card">
+    <div class="scroll-inner" id="quiz-root"></div>
+  </div>
+
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+
+const ZONES = [
+  "Distributiva: Monomio × Polinomio",
+  "Binomio × Binomio (FOIL)",
+  "Polinomio × Polinomio",
+  "Productos Notables",
+  "Áreas con Polinomios"
+];
+
+const questions = [
+
+  /* ══ ZONA 1: MONOMIO × POLINOMIO ══ */
+  {
+    zone: 0,
+    topic: "Monomio × Polinomio",
+    q: "Aplica la propiedad distributiva: 3x · (2x² − 5x + 4).",
+    hint: "Multiplica el monomio por cada término del polinomio por separado.",
+    method: null, geo: null, foil: null,
+    opts: ["6x³ − 15x² + 12x", "6x³ − 5x + 4", "6x³ − 15x + 12", "5x³ − 15x² + 12x"],
+    ans: 0,
+    exp: "Se distribuye <code>3x</code> sobre cada término: <code>3x·2x² = 6x³</code>, <code>3x·(−5x) = −15x²</code>, <code>3x·4 = 12x</code>. Resultado: <code>6x³ − 15x² + 12x</code>."
+  },
+  {
+    zone: 0,
+    topic: "Monomio × Polinomio",
+    q: "¿Cuál es el resultado de −2x² · (3x³ − x + 7)?",
+    hint: null, method: null, geo: null, foil: null,
+    opts: ["−6x⁵ + 2x³ − 14x²", "−6x⁵ − 2x³ + 14x²", "6x⁵ − 2x³ − 14x²", "−6x⁵ + 2x³ + 14x²"],
+    ans: 0,
+    exp: "<code>(−2x²)·3x³ = −6x⁵</code>, <code>(−2x²)·(−x) = +2x³</code>, <code>(−2x²)·7 = −14x²</code>. Resultado: <code>−6x⁵ + 2x³ − 14x²</code>."
+  },
+  {
+    zone: 0,
+    topic: "Monomio × Polinomio",
+    q: "Expande: 4ab · (2a² − 3ab + b²).",
+    hint: null, method: null, geo: null, foil: null,
+    opts: ["8a³b − 12a²b² + 4ab³", "8a³b − 3ab + b²", "8a²b − 12ab + 4b", "8a³b + 12a²b² − 4ab³"],
+    ans: 0,
+    exp: "<code>4ab·2a² = 8a³b</code>, <code>4ab·(−3ab) = −12a²b²</code>, <code>4ab·b² = 4ab³</code>. Resultado: <code>8a³b − 12a²b² + 4ab³</code>."
+  },
+
+  /* ══ ZONA 2: BINOMIO × BINOMIO (FOIL) ══ */
+  {
+    zone: 1,
+    topic: "Binomio × Binomio — FOIL",
+    q: "Usa el método FOIL para multiplicar (x + 3)(x + 5).",
+    hint: "FOIL: First · Outer · Inner · Last",
+    method: null, geo: null,
+    foil: { expr: "(x + 3)(x + 5)", F:"x·x = x²", O:"x·5 = 5x", I:"3·x = 3x", L:"3·5 = 15" },
+    opts: ["x² + 8x + 15", "x² + 15x + 8", "x² + 8x + 8", "x² + 15x + 15"],
+    ans: 0,
+    exp: "F: <code>x·x = x²</code> · O: <code>x·5 = 5x</code> · I: <code>3·x = 3x</code> · L: <code>3·5 = 15</code>. Sumando: <code>x² + 5x + 3x + 15 = x² + 8x + 15</code>."
+  },
+  {
+    zone: 1,
+    topic: "Binomio × Binomio — FOIL",
+    q: "Aplica el método FOIL a (2x − 1)(3x + 4).",
+    hint: "Recuerda respetar los signos al aplicar cada paso de FOIL.",
+    method: null, geo: null,
+    foil: { expr: "(2x − 1)(3x + 4)", F:"2x·3x = 6x²", O:"2x·4 = 8x", I:"−1·3x = −3x", L:"−1·4 = −4" },
+    opts: ["6x² + 5x − 4", "6x² − 5x − 4", "6x² + 8x − 4", "6x² + 5x + 4"],
+    ans: 0,
+    exp: "F: <code>6x²</code> · O: <code>8x</code> · I: <code>−3x</code> · L: <code>−4</code>. Combinando términos semejantes: <code>6x² + (8x − 3x) − 4 = 6x² + 5x − 4</code>."
+  },
+  {
+    zone: 1,
+    topic: "Binomio × Binomio — Distributivo",
+    q: "Multiplica (x − 4)(x − 2) usando el método distributivo.",
+    hint: "Distribuye el primer binomio sobre cada término del segundo.",
+    method: null, geo: null, foil: null,
+    opts: ["x² − 6x + 8", "x² + 6x + 8", "x² − 6x − 8", "x² − 8x + 4"],
+    ans: 0,
+    exp: "<code>x·(x−2) + (−4)·(x−2)</code> = <code>x²−2x − 4x+8</code> = <code>x² − 6x + 8</code>."
+  },
+
+  /* ══ ZONA 3: POLINOMIO × POLINOMIO ══ */
+  {
+    zone: 2,
+    topic: "Polinomio × Polinomio",
+    q: "Calcula (x² + 2x − 1)(x + 3) por el método horizontal.",
+    hint: "Distribuye cada término del primer polinomio sobre todo el segundo.",
+    method: null, geo: null, foil: null,
+    opts: ["x³ + 5x² + 5x − 3", "x³ + 5x² − 5x + 3", "x³ + 3x² + 5x − 3", "x³ + 5x² + 5x + 3"],
+    ans: 0,
+    exp: "<code>x²(x+3) + 2x(x+3) − 1(x+3)</code> = <code>x³+3x² + 2x²+6x − x−3</code>. Agrupando: <code>x³ + 5x² + 5x − 3</code>."
+  },
+  {
+    zone: 2,
+    topic: "Polinomio × Polinomio",
+    q: "Usando el método vertical, multiplica (x² − x + 2) por (x − 1).",
+    hint: "En el método vertical: multiplica por cada término del segundo factor y suma los productos alineados.",
+    method: "Vertical: multiplica por −1 y luego por x, alinea en columnas y suma.",
+    geo: null, foil: null,
+    opts: ["x³ − 2x² + 3x − 2", "x³ + 2x² − 3x − 2", "x³ − 2x² − 3x + 2", "x³ − 2x² + 3x + 2"],
+    ans: 0,
+    exp: "Paso 1 — multiplicar por <code>−1</code>: <code>−x²+x−2</code>. Paso 2 — multiplicar por <code>x</code>: <code>x³−x²+2x</code>. Alineando y sumando: <code>x³ + (−x²−x²) + (2x+x) − 2 = x³ − 2x² + 3x − 2</code>."
+  },
+  {
+    zone: 2,
+    topic: "Polinomio × Polinomio",
+    q: "¿Cuál es el resultado de (2x + 1)(x² − 3x + 2)?",
+    hint: null, method: null, geo: null, foil: null,
+    opts: ["2x³ − 5x² + x + 2", "2x³ + 5x² + x + 2", "2x³ − 5x² − x + 2", "2x³ − 5x² + x − 2"],
+    ans: 0,
+    exp: "<code>2x(x²−3x+2) + 1(x²−3x+2)</code> = <code>2x³−6x²+4x + x²−3x+2</code>. Agrupando: <code>2x³ + (−6x²+x²) + (4x−3x) + 2 = 2x³ − 5x² + x + 2</code>."
+  },
+
+  /* ══ ZONA 4: PRODUCTOS NOTABLES ══ */
+  {
+    zone: 3,
+    topic: "Productos Notables",
+    q: "¿Cuál es la expansión de (a + b)²?",
+    hint: null, method: null, geo: null, foil: null,
+    opts: ["a² + 2ab + b²", "a² + b²", "a² − 2ab + b²", "a² + ab + b²"],
+    ans: 0,
+    exp: "El cuadrado de una suma: <code>(a+b)² = a² + 2ab + b²</code>. Incluye el término medio <code>2ab</code>. Error frecuente: escribir solo <code>a²+b²</code> omitiendo ese término."
+  },
+  {
+    zone: 3,
+    topic: "Productos Notables",
+    q: "Expande usando el producto notable adecuado: (3x − 2)².",
+    hint: "Identifica a = 3x y b = 2, luego aplica (a − b)² = a² − 2ab + b².",
+    method: null, geo: null, foil: null,
+    opts: ["9x² − 12x + 4", "9x² + 12x + 4", "9x² − 6x + 4", "6x² − 12x + 4"],
+    ans: 0,
+    exp: "<code>(3x−2)² = (3x)² − 2·(3x)·2 + 2² = 9x² − 12x + 4</code>. Verificación: <code>a²=9x²</code>, <code>2ab=12x</code>, <code>b²=4</code>."
+  },
+  {
+    zone: 3,
+    topic: "Productos Notables",
+    q: "¿Cuál es el resultado de (x + 4)(x − 4)?",
+    hint: "Reconoce el patrón: (a + b)(a − b) = a² − b².",
+    method: null, geo: null, foil: null,
+    opts: ["x² − 16", "x² + 16", "x² − 8x − 16", "x² − 4"],
+    ans: 0,
+    exp: "Diferencia de cuadrados: <code>(x+4)(x−4) = x² − 4² = x² − 16</code>. Los términos medios se cancelan entre sí."
+  },
+  {
+    zone: 3,
+    topic: "Productos Notables",
+    q: "Expande (2x + 5y)².",
+    hint: "a = 2x, b = 5y. Aplica (a + b)² = a² + 2ab + b².",
+    method: null, geo: null, foil: null,
+    opts: ["4x² + 20xy + 25y²", "4x² + 10xy + 25y²", "4x² + 25y²", "4x² − 20xy + 25y²"],
+    ans: 0,
+    exp: "<code>(2x+5y)² = (2x)² + 2·(2x)·(5y) + (5y)² = 4x² + 20xy + 25y²</code>."
+  },
+  {
+    zone: 3,
+    topic: "Productos Notables",
+    q: "¿Cuál producto notable corresponde a la expresión 25x² − 49?",
+    hint: "Intenta reescribir cada término como un cuadrado perfecto.",
+    method: null, geo: null, foil: null,
+    opts: ["(5x + 7)(5x − 7)", "(5x − 7)²", "(5x + 7)²", "(25x + 7)(x − 7)"],
+    ans: 0,
+    exp: "<code>25x² − 49 = (5x)² − 7²</code>, que corresponde a la diferencia de cuadrados: <code>(5x+7)(5x−7)</code>."
+  },
+
+  /* ══ ZONA 5: ÁREAS ══ */
+  {
+    zone: 4,
+    topic: "Áreas con Polinomios",
+    q: "Un rectángulo tiene base (x + 5) y altura (x + 3). ¿Cuál es su área?",
+    hint: null, method: null,
+    geo: "Área del rectángulo = base × altura.",
+    foil: null,
+    opts: ["x² + 8x + 15", "x² + 15x + 8", "x² + 8x + 8", "2x + 8"],
+    ans: 0,
+    exp: "A = <code>(x+5)(x+3)</code>. FOIL: <code>x²+3x+5x+15 = x² + 8x + 15</code>."
+  },
+  {
+    zone: 4,
+    topic: "Áreas con Polinomios",
+    q: "Un cuadrado tiene lado (2x − 3). ¿Cuál es su área?",
+    hint: null, method: null,
+    geo: "Área del cuadrado = lado².",
+    foil: null,
+    opts: ["4x² − 12x + 9", "4x² + 12x + 9", "4x² − 9", "4x² − 6x + 9"],
+    ans: 0,
+    exp: "A = <code>(2x−3)²</code>. Producto notable: <code>(2x)²−2·(2x)·3+3² = 4x²−12x+9</code>."
+  },
+  {
+    zone: 4,
+    topic: "Áreas con Polinomios",
+    q: "Un triángulo tiene base (4x + 2) y altura (x + 1). ¿Cuál es su área?",
+    hint: null, method: null,
+    geo: "Área del triángulo = (base × altura) ÷ 2.",
+    foil: null,
+    opts: ["2x² + 3x + 1", "4x² + 6x + 2", "2x² + 6x + 2", "2x² + 3x − 1"],
+    ans: 0,
+    exp: "Primero: <code>(4x+2)(x+1) = 4x²+4x+2x+2 = 4x²+6x+2</code>. Luego dividir entre 2: <code>A = 2x² + 3x + 1</code>."
+  }
+];
+
+/* ── shuffle ── */
+function shuffleArr(a) { return [...a].sort(() => Math.random() - .5); }
+
+/* Shuffle within each zone to keep zone order */
+const byZone = ZONES.map((_, zi) => shuffleArr(questions.filter(q => q.zone === zi)));
+const pool = byZone.flat();
+
+let current = 0, score = 0;
+const answers = {};
+const zoneScores = ZONES.map(() => ({ correct: 0, total: 0 }));
+
+function updateProgress() {
+  const pct = (current / pool.length) * 100;
+  document.getElementById('dig-fill').style.width = pct + '%';
+  document.getElementById('log-counter').textContent = current + ' / ' + pool.length;
+}
+
+function getZonePips() {
+  let html = '<div class="zone-strip">';
+  ZONES.forEach((_, zi) => {
+    const qs = pool.filter(q => q.zone === zi);
+    const firstIdx = pool.findIndex(q => q.zone === zi);
+    const lastIdx  = firstIdx + qs.length - 1;
+    let cls = 'zone-pip';
+    if (current > lastIdx) cls += ' done';
+    else if (current >= firstIdx) cls += ' active';
+    html += `<div class="${cls}" title="${ZONES[zi]}"></div>`;
+  });
+  return html + '</div>';
+}
+
+function render() {
+  const q = pool[current];
+  const answered = answers[current] !== undefined;
+  const sel = answers[current];
+  updateProgress();
+
+  const hintHtml = q.hint ? `<div class="hint-box">📜 <em>${q.hint}</em></div>` : '';
+  const methodHtml = q.method ? `<div class="method-box">⚙️ <strong>Método:</strong> ${q.method}</div>` : '';
+  const geoHtml = q.geo ? `<div class="geo-hint">📐 <strong>Fórmula:</strong> ${q.geo}</div>` : '';
+
+  let foilHtml = '';
+  if (q.foil) {
+    foilHtml = `<div class="foil-display">
+      <span>${q.foil.expr} →</span>
+      <span class="foil-tag foil-f">F: ${q.foil.F}</span>
+      <span>+</span>
+      <span class="foil-tag foil-o">O: ${q.foil.O}</span>
+      <span>+</span>
+      <span class="foil-tag foil-i">I: ${q.foil.I}</span>
+      <span>+</span>
+      <span class="foil-tag foil-l">L: ${q.foil.L}</span>
+    </div>`;
+  }
+
+  const optsHtml = q.opts.map((opt, i) => {
+    let cls = 'opt-btn';
+    if (answered) {
+      if (i === q.ans) cls += ' correct';
+      else if (i === sel && i !== q.ans) cls += ' wrong';
+    }
+    return `<button class="${cls}" onclick="choose(${i})" ${answered ? 'disabled' : ''}>
+      <span class="opt-letter">${LETTERS[i]}</span><span>${opt}</span>
+    </button>`;
+  }).join('');
+
+  let feedbackHtml = '';
+  if (answered) {
+    const ok = sel === q.ans;
+    feedbackHtml = `<div class="discovery-box ${ok ? 'correct' : 'wrong'}">
+      <span class="discovery-icon">${ok ? '💎' : '🪨'}</span>
+      <span class="discovery-text"><strong>${ok ? '¡Reliquia encontrada!' : 'Artefacto incorrecto.'}</strong> ${q.exp}</span>
+    </div>`;
+  }
+
+  const prevDis = current === 0 ? 'disabled' : '';
+  const nextBtn = answered && current < pool.length - 1 ? `<button class="nav-btn primary" onclick="next()">Siguiente ›</button>` : '';
+  const finBtn  = answered && current === pool.length - 1 ? `<button class="nav-btn primary" onclick="showResult()">Ver hallazgos »</button>` : '';
+
+  document.getElementById('quiz-root').innerHTML = `
+    ${getZonePips()}
+    <div class="topic-badge">⛏ ${q.topic}</div>
+    <div class="artifact-label">Pregunta ${current + 1} de ${pool.length}</div>
+    <div class="question-text">${q.q}</div>
+    ${hintHtml}${methodHtml}${geoHtml}${foilHtml}
+    <div class="options-grid">${optsHtml}</div>
+    ${feedbackHtml}
+    <div class="nav-row">
+      <span class="nav-score">Hallazgos: <span>${score}</span></span>
+      <div class="btn-group">
+        <button class="nav-btn" onclick="prev()" ${prevDis}>‹ Anterior</button>
+        ${nextBtn}${finBtn}
+      </div>
+    </div>`;
+}
+
+function choose(i) {
+  if (answers[current] !== undefined) return;
+  answers[current] = i;
+  const q = pool[current];
+  zoneScores[q.zone].total++;
+  if (i === q.ans) { score++; zoneScores[q.zone].correct++; }
+  render();
+}
+function next() { current++; render(); }
+function prev() { current--; render(); }
+
+function showResult() {
+  const total = pool.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('dig-fill').style.width = '100%';
+  document.getElementById('log-counter').textContent = total + ' / ' + total;
+
+  let title, msg, color, emoji;
+  const circ = 2 * Math.PI * 54;
+  const filled = circ * (pct / 100);
+
+  if (pct >= 85) {
+    title = 'Maestro de la Multiplicación'; emoji = '🏆'; color = '#4A6741';
+    msg = 'Dominas la distributiva, FOIL, el método vertical y los productos notables. Eres un auténtico maestro algebraico de expedición.';
+  } else if (pct >= 60) {
+    title = 'Explorador Algebraico'; emoji = '🗺️'; color = '#C8922A';
+    msg = 'Buen trabajo en el yacimiento. Revisa los productos notables y la multiplicación de polinomios para alcanzar el nivel de maestro.';
+  } else {
+    title = 'Aprendiz de Campo'; emoji = '⛏'; color = '#8B2E0D';
+    msg = 'La expedición fue exigente. Regresa al campamento base y practica la propiedad distributiva y el método FOIL antes del próximo intento.';
+  }
+
+  const wrong = total - score;
+  const zoneBarHtml = ZONES.map((name, zi) => {
+    const zs = zoneScores[zi];
+    const zpct = zs.total > 0 ? Math.round((zs.correct / zs.total) * 100) : 0;
+    const barColor = zpct >= 80 ? '#4A6741' : zpct >= 50 ? '#C8922A' : '#8B2E0D';
+    return `<div class="zone-row">
+      <span class="zone-name">${name}</span>
+      <div class="zone-bar-wrap"><div class="zone-bar-fill" style="width:${zpct}%;background:${barColor};"></div></div>
+      <span class="zone-score-lbl">${zs.correct}/${zs.total}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('quiz-root').innerHTML = `
+    <div class="result-screen">
+      <div class="relic-wrap">
+        <svg class="relic-svg" width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(74,55,40,0.3)" stroke-width="8"/>
+          <circle cx="65" cy="65" r="54" fill="none" stroke="${color}" stroke-width="8"
+            stroke-dasharray="${filled.toFixed(2)} ${(circ-filled).toFixed(2)}"
+            stroke-dashoffset="${(circ*0.25).toFixed(2)}" stroke-linecap="round"/>
+        </svg>
+        <div class="relic-inner">
+          <span class="relic-pct" style="color:${color};">${pct}%</span>
+          <span class="relic-sub">Precisión</span>
+        </div>
+      </div>
+      <div class="result-title">${emoji} ${title}</div>
+      <p class="result-msg">${msg}</p>
+      <div class="section-divider"><div class="divider-line"></div><span class="divider-gem">◆</span><div class="divider-line"></div></div>
+      <div class="stat-row">
+        <div class="stat-cell"><span class="stat-n good">${score}</span><span class="stat-l">Correctas</span></div>
+        <div class="stat-cell"><span class="stat-n bad">${wrong}</span><span class="stat-l">Incorrectas</span></div>
+        <div class="stat-cell"><span class="stat-n neu">${total}</span><span class="stat-l">Total</span></div>
+      </div>
+      <div class="section-divider"><div class="divider-line"></div><span class="divider-gem">◆</span><div class="divider-line"></div></div>
+      <p class="topics-heading">Rendimiento por zona</p>
+      <div class="zone-result">${zoneBarHtml}</div>
+      <button class="nav-btn primary" onclick="restart()">⛏ Nueva Expedición</button>
+    </div>`;
+}
+
+function restart() {
+  current = 0; score = 0;
+  Object.keys(answers).forEach(k => delete answers[k]);
+  ZONES.forEach((_, zi) => { zoneScores[zi].correct = 0; zoneScores[zi].total = 0; });
+  byZone.forEach((arr, zi) => arr.sort(() => Math.random() - .5));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
